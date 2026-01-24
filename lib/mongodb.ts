@@ -33,10 +33,11 @@ if (!global.mongoose) {
 }
 
 /**
- * Connects to MongoDB using Mongoose.
- * Returns a cached connection if available, otherwise creates a new one.
- * 
- * @returns {Promise<typeof mongoose>} The mongoose instance
+ * Establishes and returns a cached Mongoose connection to MongoDB.
+ *
+ * Caches the successful connection and any in-flight connection promise to prevent duplicate connections; if a connection attempt fails the cached promise is cleared so subsequent calls can retry.
+ *
+ * @returns The connected Mongoose instance
  */
 async function connectDB(): Promise<typeof mongoose> {
   // Return cached connection if it exists
