@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import mongoose from "mongoose";
 
 // Define the type for the global mongoose cache
 interface MongooseCache {
@@ -13,13 +13,6 @@ declare global {
 
 // Get MongoDB URI from environment variables
 const MONGODB_URI = process.env.MONGODB_URI;
-
-// Validate that MONGODB_URI is defined
-if (!MONGODB_URI) {
-  throw new Error(
-    'Please define the MONGODB_URI environment variable inside .env.local'
-  );
-}
 
 /**
  * Global cache for the mongoose connection.
@@ -40,6 +33,13 @@ if (!global.mongoose) {
  * @returns The connected Mongoose instance
  */
 async function connectDB(): Promise<typeof mongoose> {
+  // Validate that MONGODB_URI is defined
+  if (!MONGODB_URI) {
+    throw new Error(
+      "Please define the MONGODB_URI environment variable inside .env.local",
+    );
+  }
+
   // Return cached connection if it exists
   if (cached.conn) {
     return cached.conn;
@@ -52,7 +52,7 @@ async function connectDB(): Promise<typeof mongoose> {
     };
 
     cached.promise = mongoose.connect(MONGODB_URI!, opts).then((mongoose) => {
-      console.log('✅ MongoDB connected successfully');
+      console.log("✅ MongoDB connected successfully");
       return mongoose;
     });
   }
@@ -63,7 +63,7 @@ async function connectDB(): Promise<typeof mongoose> {
   } catch (error) {
     // Reset the promise on error so the next call will retry
     cached.promise = null;
-    console.error('❌ MongoDB connection error:', error);
+    console.error("❌ MongoDB connection error:", error);
     throw error;
   }
 
