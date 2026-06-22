@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL;
 
 interface Event {
   slug: string;
