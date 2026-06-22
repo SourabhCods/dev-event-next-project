@@ -20,4 +20,10 @@ const NavBar = () => {
   );
 };
 
+/* <div display=flex > 
+    <div >Icon + Name</div>
+    
+*/
+
+
 export default NavBar;
