@@ -10,17 +10,6 @@ if (!BASE_URL) {
   throw new Error("BASE_URL environment variable is not defined");
 }
 
-// Safe JSON parsing helper
-function safeParseJSON<T>(json: string | undefined, fallback: T): T {
-  if (!json) return fallback;
-  try {
-    return JSON.parse(json);
-  } catch (error) {
-    console.error("JSON parse error:", error);
-    return fallback;
-  }
-}
-
 // event details -> reusable react F.C
 const EventDetailItem = ({
   icon,
@@ -90,14 +79,13 @@ const EventDetailsPage = async ({
     title = "",
     description = "",
     overview = "",
-    venue = "",
     date = "",
     time = "",
     mode = "",
     audience = "",
-    agenda = "",
+    agenda = [],
     organizer = "",
-    tags = "",
+    tags = [],
     location = "",
   } = eventData;
 
@@ -168,7 +156,7 @@ const EventDetailsPage = async ({
               <p className="text-sm">Be the first to book your spot!</p>
             )}
 
-            <BookEvent />
+            <BookEvent eventId={String(eventData._id)} />
           </div>
         </aside>
       </div>
@@ -178,7 +166,10 @@ const EventDetailsPage = async ({
         <div>
           {similarEvents.length > 0 &&
             similarEvents.map((similarEvent: IEvent) => (
-              <EventCard key={similarEvent.title} {...similarEvent}></EventCard>
+              <EventCard
+                key={String(similarEvent._id)}
+                {...similarEvent}
+              ></EventCard>
             ))}
         </div>
       </div>

@@ -2,7 +2,6 @@
 import EventCard from "@/components/EventCard";
 import ExploreBtn from "@/components/ExploreBtn";
 import { IEvent } from "@/database";
-import { events } from "@/lib/constants";
 import { cacheLife } from "next/cache";
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL;
 
@@ -25,14 +24,25 @@ const page = async () => {
 
   cacheLife("hours");
 
-  let events = [];
+  let events: IEvent[] = [];
   try {
-    const response = await fetch(`${BASE_URL}/api/events`);
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 10_000);
+    let response: Response;
+
+    try {
+      response = await fetch(`${BASE_URL}/api/events`, {
+        signal: controller.signal,
+      });
+    } finally {
+      clearTimeout(timeout);
+    }
+
     if (!response.ok) {
       throw new Error(`API error: ${response.status} ${response.statusText}`);
     }
     const data = await response.json();
-    events = data.events || [];
+    events = Array.isArray(data.events) ? data.events : [];
   } catch (error) {
     const errorMessage =
       error instanceof Error ? error.message : "Unknown error";
@@ -70,7 +80,7 @@ const page = async () => {
           {events &&
             events.length > 0 &&
             events.map((e: IEvent) => (
-              <li key={e.title}>
+              <li key={String(e._id)}>
                 <EventCard {...e} />
               </li>
             ))}

@@ -1,4 +1,5 @@
 import { Event } from "@/database";
+import connectDB from "@/lib/mongodb";
 import { NextRequest, NextResponse } from "next/server";
 
 // Ensure 'request' is the first argument
@@ -7,6 +8,7 @@ export const GET = async (
   { params }: { params: Promise<{ slug: string }> },
 ) => {
   try {
+    await connectDB();
     const { slug } = await params;
 
     const event = await Event.findOne({

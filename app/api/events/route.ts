@@ -3,6 +3,8 @@ import connectDB from "@/lib/mongodb";
 import { v2 as cloudinary } from "cloudinary";
 import { NextRequest, NextResponse } from "next/server";
 
+const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
+
 export async function POST(req: NextRequest) {
   try {
     await connectDB();
@@ -20,11 +22,53 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    let tags = JSON.parse(formData.get("tags") as string);
-    let agenda = JSON.parse(formData.get("agenda") as string);
+    const tagsValue = formData.get("tags");
+    const agendaValue = formData.get("agenda");
+    let tags: string[];
+    let agenda: string[];
+
+    try {
+      if (typeof tagsValue !== "string" || typeof agendaValue !== "string") {
+        throw new Error("Tags and agenda must be JSON strings");
+      }
+
+      tags = JSON.parse(tagsValue);
+      agenda = JSON.parse(agendaValue);
+
+      if (
+        !Array.isArray(tags) ||
+        !tags.every((tag) => typeof tag === "string") ||
+        !Array.isArray(agenda) ||
+        !agenda.every((item) => typeof item === "string")
+      ) {
+        throw new Error("Tags and agenda must be arrays of strings");
+      }
+    } catch (error) {
+      return NextResponse.json(
+        {
+          message: "Invalid tags or agenda",
+          error: error instanceof Error ? error.message : "Malformed JSON",
+        },
+        { status: 400 },
+      );
+    }
 
     // Upload to Cloudinary if image exists
     if (imageFile) {
+      if (!imageFile.type.startsWith("image/")) {
+        return NextResponse.json(
+          { message: "The uploaded file must be an image" },
+          { status: 400 },
+        );
+      }
+
+      if (imageFile.size > MAX_IMAGE_SIZE) {
+        return NextResponse.json(
+          { message: "The image must be 5 MB or smaller" },
+          { status: 400 },
+        );
+      }
+
       const bytes = await imageFile.arrayBuffer();
       const buffer = Buffer.from(bytes);
 
@@ -47,7 +91,7 @@ export async function POST(req: NextRequest) {
     const entries = Array.from(formData.entries()).filter(
       ([key]) => key !== "image",
     );
-    let event = Object.fromEntries(entries);
+    const event = Object.fromEntries(entries);
     if (imageUrl) {
       event.image = imageUrl;
     }

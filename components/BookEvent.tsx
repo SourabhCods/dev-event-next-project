@@ -1,17 +1,23 @@
 "use client";
 
 import { useState, FormEvent } from "react";
+import { createBooking } from "@/lib/actions/event.actions";
 
-const BookEvent = () => {
+const BookEvent = ({ eventId }: { eventId: string }) => {
   const [email, setEmail] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [error, setError] = useState("");
 
-  const handleOnSubmit = (e: FormEvent) => {
+  const handleOnSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    setError("");
 
-    setTimeout(() => {
+    const result = await createBooking(eventId, email);
+    if (result.success) {
       setSubmitted(true);
-    }, 1000);
+    } else {
+      setError(result.error);
+    }
   };
 
   return (
@@ -33,9 +39,10 @@ const BookEvent = () => {
             />
           </div>
 
-          <button type="submit" className="button-submit">
-            Book Your Spot
-          </button>
+            <button type="submit" className="button-submit">
+              Book Your Spot
+            </button>
+            {error && <p className="text-sm">{error}</p>}
         </form>
       )}
     </div>
