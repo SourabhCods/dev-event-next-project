@@ -135,9 +135,6 @@ EventSchema.pre("save", function () {
   }
 });
 
-// Create index on slug for faster lookups
-EventSchema.index({ slug: 1 });
-
 // Create and export the Event model
 const Event: Model<IEvent> =
   mongoose.models.Event || mongoose.model<IEvent>("Event", EventSchema);

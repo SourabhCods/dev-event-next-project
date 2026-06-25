@@ -1,15 +1,10 @@
 import BookEvent from "@/components/BookEvent";
 import EventCard from "@/components/EventCard";
-import { IEvent } from "@/database";
+import { Event, IEvent } from "@/database";
 import { getSimilarEventsBySlug } from "@/lib/actions/event.actions";
+import connectDB from "@/lib/mongodb";
 import Image from "next/image";
 import { Suspense } from "react";
-
-const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL;
-
-if (!BASE_URL) {
-  throw new Error("BASE_URL environment variable is not defined");
-}
 
 // event details -> reusable react F.C
 const EventDetailItem = ({
@@ -61,15 +56,9 @@ const EventDetailsContent = async ({
 
   let eventData = null;
   try {
-    const response = await fetch(`${BASE_URL}/api/events/${slug}`);
-    if (!response.ok) {
-      throw new Error(`API error: ${response.status} ${response.statusText}`);
-    }
-    const data = await response.json();
-    if (!data.event) {
-      throw new Error("Event data not found in response");
-    }
-    eventData = data.event;
+    await connectDB();
+    eventData = await Event.findOne({ slug }).lean<IEvent>();
+    if (!eventData) throw new Error("Event data not found");
   } catch (error) {
     console.error("Failed to fetch event:", error);
     return <div>Error loading event details. Please try again later.</div>;
