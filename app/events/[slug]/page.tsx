@@ -3,6 +3,7 @@ import EventCard from "@/components/EventCard";
 import { IEvent } from "@/database";
 import { getSimilarEventsBySlug } from "@/lib/actions/event.actions";
 import Image from "next/image";
+import { Suspense } from "react";
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL;
 
@@ -49,7 +50,7 @@ const EventTags = ({ tags }: { tags: string[] }) => (
   </div>
 );
 
-const EventDetailsPage = async ({
+const EventDetailsContent = async ({
   params,
 }: {
   params: Promise<{ slug: string }>;
@@ -176,5 +177,15 @@ const EventDetailsPage = async ({
     </section>
   );
 };
+
+const EventDetailsPage = ({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) => (
+  <Suspense fallback={<div>Loading event details...</div>}>
+    <EventDetailsContent params={params} />
+  </Suspense>
+);
 
 export default EventDetailsPage;
